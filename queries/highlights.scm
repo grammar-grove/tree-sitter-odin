@@ -182,6 +182,16 @@
 
 (attribute (identifier) @attribute "="?)
 
+; Inline assembly
+
+"asm" @keyword.function
+
+(asm_instruction mnemonic: (identifier) @function.builtin)
+
+(asm_register) @variable.builtin
+
+(asm_label (identifier) @label)
+
 ; Labels
 
 (label_statement (identifier) @label ":")

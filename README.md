@@ -19,16 +19,10 @@ pins it by commit. Versions are GitHub tags and releases; it is not published to
 
 ## Known limitations
 
-- Inline assembly procedures (`asm(..) -> (..) { .. }`) are not parsed: their bodies are a second, per-architecture
-  language.
-- A literal of a parameterized type from another package, `pkg.Name(T){..}`, and an array literal of a procedure type
-  with a result, `[2]proc() -> int{..}`, leave `ERROR` nodes: the parser reads a call or a procedure body.
-- A conditional type chained over several lines inside parentheses (`distinct (A when X else\nB when Y else C)`) and
-  anonymous struct members without names are not parsed.
-- A `for .. in` header binds at most two names; the third name of `#unroll` lanes (`for v, _, lane in s`) is not
-  parsed.
-- The `#soa^T` pointer type is not parsed.
+- A statement header cannot start with a bare expression: `switch a; b {` is not parsed.
+- A `for .. in` header binds at most three names, and a `struct` cannot mix named and unnamed members.
 - A procedure that has a `where` clause and no body, followed by another line, is not parsed; Odin requires the body.
+- The instructions of an `asm` body are read by shape only: mnemonics and register names are not checked.
 
 ## Develop
 

@@ -111,8 +111,15 @@ bool tree_sitter_odin_external_scanner_scan(void *payload, TSLexer *lexer, const
     }
 
     if (newline_matters && lexer->lookahead == '\n') {
-        advance(lexer);
+        // A run of blank lines is one token: ending it at the first would rescan the rest for each.
         lexer->mark_end(lexer);
+        while (iswspace((wint_t)lexer->lookahead)) {
+            bool line_end = lexer->lookahead == '\n';
+            advance(lexer);
+            if (line_end) {
+                lexer->mark_end(lexer);
+            }
+        }
         if (line_continues(lexer)) {
             return false;
         }

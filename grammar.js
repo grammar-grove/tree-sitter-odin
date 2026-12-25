@@ -8,15 +8,16 @@
 /// <reference types="tree-sitter-cli/dsl" />
 // @ts-check
 
-// Binary levels follow the compiler's token precedence, except that `in` binds looser than a
-// range, so that `for i in 0..<n` keeps the range together.
+// Binary levels follow the compiler's token precedence, except around `in`: it binds tighter than a
+// comparison, as in the compiler, but looser than a range, so that `for i in 0..<n` keeps the
+// range together.
 const PREC = {
   TERNARY: 1,
   LOGICAL_OR: 2,
   LOGICAL_AND: 3,
-  IN: 4,
-  RANGE: 5,
-  COMPARE: 6,
+  COMPARE: 4,
+  IN: 5,
+  RANGE: 6,
   ADD: 7,
   MULTIPLY: 8,
   UNARY: 9,
@@ -70,8 +71,6 @@ module.exports = grammar({
     [$.matrix_type],
     [$.field, $.struct_member],
     [$._expression_no_tag, $.type, $.named_type],
-    [$.named_type, $.specialized_type],
-    [$.named_type],
     [$.bit_field_declaration, $.bit_field_type],
     [$.array_type, $._literal_type],
     [$.bit_set_type, $.bit_set],
@@ -79,7 +78,6 @@ module.exports = grammar({
     [$.enum_declaration, $.enum_type],
     [$.struct_declaration, $.struct_type],
     [$._type_value, $.type],
-    [$.matrix_type, $.struct_member],
     [$._expression_no_tag, $.type],
     [$._expression_no_tag, $.polymorphic_type, $._literal_type],
     [$._value, $.update_statement],
@@ -103,6 +101,17 @@ module.exports = grammar({
     [$.type, $.polymorphic_type],
     [$._value, $._procedure_type],
     [$._expression_no_tag, $._literal_type],
+    [$.procedure, $._procedure_signature],
+    [$.const_declaration, $.assignment_statement, $.update_statement, $._for_in_expression, $.var_declaration],
+    [$.assignment_statement, $.update_statement, $._for_in_expression],
+    [$.member_expression, $._parameterized_struct],
+    [$._named_member, $.matrix_type, $._unnamed_member],
+    [$._named_member, $.type],
+    [$._named_member, $.matrix_type],
+    [$._param_header, $.default_parameter, $.pointer_type],
+    [$._named_member, $.pointer_type, $._unnamed_member],
+    [$.pointer_type],
+    [$._named_member, $.pointer_type],
   ],
 
   rules: {
@@ -112,7 +121,12 @@ module.exports = grammar({
 
     // `#partial switch`, `#unroll(4) for`.
     _statement_directive: ($) =>
-      seq($.tag, optional(seq("(", commaSepTrailing(seq($._value, optional(seq("=", $._value)))), ")"))),
+      // One may precede another, as `#no_bounds_check #unroll(4) for`.
+      seq(
+        optional($.tag),
+        $.tag,
+        optional(seq("(", commaSepTrailing(seq($._value, optional(seq("=", $._value)))), ")")),
+      ),
 
     tagged_block: ($) => seq($.tag, $.block),
 
@@ -155,7 +169,110 @@ module.exports = grammar({
         ),
       ),
 
-    procedure_declaration: ($) => seq(optional($.attributes), $.expression, "::", optional($.tag), $.procedure),
+    procedure_declaration: ($) =>
+      seq(optional($.attributes), $.expression, "::", optional($.tag), choice($.procedure, $.asm_procedure)),
+
+    // `asm(a: u64) -> (r: u64) [a -> r, #clobber %flags] { .. }`.
+    asm_procedure: ($) =>
+      seq("asm", $.parameters, optional(seq("->", $.type)), optional($.asm_specifications), $.asm_body),
+
+    asm_specifications: ($) => seq("[", commaSepTrailing(choice($.asm_specification, $.asm_clobber)), "]"),
+
+    asm_specification: ($) =>
+      seq(
+        $.identifier,
+        optional(seq("->", $.identifier)),
+        optional(seq(":", $.type)),
+        optional(seq("=", choice($.identifier, $.asm_register))),
+        optional($.tag),
+      ),
+
+    // `#clobber %rax`, `#clobber memory`, `#volatile`.
+    asm_clobber: ($) => seq($.tag, optional(choice($.asm_register, $.identifier))),
+
+    asm_body: ($) =>
+      seq(
+        "{",
+        repeat(choice($.asm_label, $._separator, seq($._asm_statement, $._separator))),
+        optional($._asm_statement),
+        "}",
+      ),
+
+    _asm_statement: ($) => choice($.asm_instruction, $.asm_directive),
+
+    asm_label: ($) => seq(".", $.identifier, ":"),
+
+    asm_instruction: ($) => seq(field("mnemonic", $.identifier), commaSep($._asm_operand)),
+
+    // `#byte 1, 2`, `#align 16`.
+    asm_directive: ($) => seq($.tag, commaSep($._asm_operand)),
+
+    _asm_operand: ($) =>
+      choice(
+        $._asm_term,
+        $.asm_memory,
+        $.asm_register_group,
+        // `#pre [..]`, `#post [..]`.
+        seq($.tag, $.asm_memory),
+      ),
+
+    _asm_term: ($) =>
+      choice(
+        $.asm_register,
+        $.identifier,
+        $.number,
+        $.float,
+        $.character,
+        $.parenthesized_expression,
+        alias($._asm_member, $.member_expression),
+        alias($._asm_label_reference, $.asm_label),
+        alias($._asm_unary, $.unary_expression),
+        alias($._asm_index, $.index_expression),
+        alias($._asm_scaled, $.binary_expression),
+      ),
+
+    _asm_member: ($) => seq($.identifier, ".", $.identifier),
+
+    _asm_label_reference: ($) => seq(".", $.identifier),
+
+    _asm_unary: ($) => prec(3, seq(field("operator", choice("+", "-", "~")), field("argument", $._asm_term))),
+
+    _asm_index: ($) => prec(2, seq($._asm_term, "[", $._asm_term, "]")),
+
+    _asm_scaled: ($) =>
+      prec.left(
+        1,
+        seq(field("left", $._asm_term), field("operator", choice("*", "<<", ">>")), field("right", $._asm_term)),
+      ),
+
+    asm_register: ($) => seq("%", $.identifier, optional(seq(".", $.identifier))),
+
+    // `[base + index*4 - 8]:u32`, `[%fs: offset]`.
+    asm_memory: ($) =>
+      prec.right(
+        seq(
+          "[",
+          optional(seq($.asm_register, ":")),
+          $._asm_term,
+          repeat(seq(choice("+", "-"), $._asm_term)),
+          "]",
+          optional(seq(":", $.type)),
+        ),
+      ),
+
+    asm_register_group: ($) =>
+      prec.right(
+        seq(
+          "{",
+          $._asm_term,
+          choice(
+            seq(choice("..=", "..<"), $._asm_term, optional(",")),
+            seq(repeat(seq(",", $._asm_term)), optional(",")),
+          ),
+          "}",
+          optional(seq(":", $.type)),
+        ),
+      ),
 
     procedure: ($) =>
       prec.right(
@@ -163,7 +280,7 @@ module.exports = grammar({
           "proc",
           optional($.calling_convention),
           $.parameters,
-          optional(seq("->", optional($.tag), choice($.type, $.named_type))),
+          optional(seq("->", optional($.tag), $.type)),
           repeat($.tag),
           optional(seq($.where_clause, repeat($.tag))),
           optional(seq(optional($._body_newline), field("body", choice($.block, $.uninitialized)))),
@@ -179,7 +296,7 @@ module.exports = grammar({
         optional($.attributes),
         $.expression,
         "::",
-        "proc",
+        choice("proc", "asm"),
         "{",
         commaSepTrailing(seq($.expression, optional(alias($._member_constraint, $.where_clause)))),
         "}",
@@ -200,7 +317,7 @@ module.exports = grammar({
           repeat($._type_directive),
           optional($.where_clause),
           "{",
-          commaSepTrailing($.field),
+          optional(choice(commaSepTrailing1($.field), commaSepTrailing1(alias($._unnamed_member, $.field)))),
           "}",
         ),
       ),
@@ -269,7 +386,7 @@ module.exports = grammar({
     const_type_declaration: ($) => prec.right(1, seq(optional($.attributes), $.expression, ":", $.type, ":", $._value)),
 
     // Anything that may stand on the right of a declaration or as a call argument.
-    _value: ($) => choice($.expression, $.procedure, $._type_value),
+    _value: ($) => choice($.expression, $.procedure, $.asm_procedure, $._type_value),
 
     // Types that are not also expressions.
     _type_value: ($) =>
@@ -333,16 +450,10 @@ module.exports = grammar({
         ")",
       ),
 
-    field: ($) =>
-      prec.right(
-        seq(
-          commaSep1(seq(repeat($.tag), optional($._using), $.identifier)),
-          ":",
-          repeat($.tag),
-          $.type,
-          optional($.string),
-        ),
-      ),
+    field: ($) => prec.right(seq($._named_member, optional($.string))),
+
+    _named_member: ($) =>
+      seq(commaSep1(seq(repeat($.tag), optional($._using), $.identifier)), ":", repeat($.tag), $.type),
 
     statement: ($) =>
       prec(
@@ -452,18 +563,19 @@ module.exports = grammar({
       ),
 
     // Ties with `in_expression` so that both are tried, and the loop header wins.
-    _for_in_expression: ($) =>
-      prec.dynamic(
+    _for_in_expression: ($) => {
+      const initializer = optional(seq(optional(field("initializer", $._simple_statement)), ";"));
+      return prec.dynamic(
         2,
-        prec(
-          PREC.IN,
-          seq(
-            optional(seq(optional(field("initializer", $._simple_statement)), ";")),
-            choice(seq(optional($.expression), "in"), seq($.expression, ",", $.expression, "in")),
-            $.expression,
-          ),
+        choice(
+          prec(PREC.IN, seq(initializer, optional($.expression), "in", $.expression)),
+          // Two names, or three for the lanes of `#unroll`. No precedence here, so that
+          // `a, b, c := ..` can still be an initializer.
+          seq(initializer, $.expression, ",", $.expression, "in", $.expression),
+          seq(initializer, $.expression, ",", $.expression, ",", $.expression, "in", $.expression),
         ),
-      ),
+      );
+    },
 
     switch_statement: ($) =>
       seq(
@@ -633,7 +745,7 @@ module.exports = grammar({
       prec.left(
         PREC.POSTFIX,
         seq(
-          field("function", choice($._expression_no_tag, $.tag, $.procedure)),
+          field("function", choice($._expression_no_tag, $.tag, $.procedure, $.asm_procedure)),
           "(",
           commaSepTrailing(seq(field("argument", $._value), optional(seq("=", $._value)))),
           ")",
@@ -645,17 +757,27 @@ module.exports = grammar({
 
     member_expression: ($) =>
       choice(
-        prec.left(
+        prec(
           PREC.POSTFIX,
           seq(
             $.expression,
             ".",
             // A literal of a qualified type, `pkg.T{}`, is the selected part.
-            choice($.identifier, $.struct, $.parenthesized_expression, "?"),
+            choice($.identifier, alias($._qualified_struct, $.struct), $.parenthesized_expression, "?"),
           ),
         ),
+        // `pkg.Name(T){..}`: a call until the `{` shows it is a literal.
+        prec(PREC.POSTFIX, seq($.expression, ".", alias($._parameterized_struct, $.struct))),
         // An implicit selector, `.Value`.
         prec(PREC.UNARY, seq(".", $.identifier)),
+      ),
+
+    _qualified_struct: ($) => prec.dynamic(-1, seq($.identifier, "{", commaSepTrailing($.struct_field), "}")),
+
+    _parameterized_struct: ($) =>
+      prec(
+        PREC.POSTFIX,
+        prec.dynamic(-1, seq($.identifier, "(", commaSep($._value), ")", "{", commaSepTrailing($.struct_field), "}")),
       ),
 
     index_expression: ($) =>
@@ -719,7 +841,7 @@ module.exports = grammar({
         "...",
       ),
 
-    pointer_type: ($) => prec.right(seq("^", $.type)),
+    pointer_type: ($) => prec.right(seq(optional($.tag), "^", $.type)),
 
     variadic_type: ($) => prec.right(seq("..", $.type)),
 
@@ -765,20 +887,17 @@ module.exports = grammar({
         repeat($._type_directive),
         optional($.where_clause),
         "{",
-        commaSepTrailing($.struct_member),
+        optional(
+          choice(commaSepTrailing1($.struct_member), commaSepTrailing1(alias($._unnamed_member, $.struct_member))),
+        ),
         "}",
       ),
 
-    struct_member: ($) =>
-      prec.right(
-        seq(
-          commaSep1(seq(repeat($.tag), optional($._using), $.identifier)),
-          ":",
-          repeat($.tag),
-          $.type,
-          optional($.string),
-        ),
-      ),
+    struct_member: ($) => prec.right(seq($._named_member, optional($.string))),
+
+    // Members are all named or all bare types, as in `struct{int, f32}`; never a mix, which would
+    // make each name of `a, b: int` a candidate type.
+    _unnamed_member: ($) => prec.right(seq(repeat($.tag), $.type, optional($.string))),
 
     enum_type: ($) =>
       seq("enum", optional(field("underlying_type", $.type)), "{", commaSepTrailing($._enum_member), "}"),
@@ -807,7 +926,11 @@ module.exports = grammar({
         seq(choice($.identifier, $.field_type), "(", commaSepTrailing1(choice($.type, $.expression, "..")), ")"),
       ),
 
-    conditional_type: ($) => seq("(", $.type, "when", $.expression, "else", $.type, ")"),
+    conditional_type: ($) => seq("(", $._conditional, ")"),
+
+    // Chained: `A when x else B when y else C`.
+    _conditional: ($) =>
+      seq($.type, "when", $.expression, "else", choice($.type, alias($._conditional, $.conditional_type))),
 
     literal: ($) =>
       prec.right(
@@ -832,10 +955,25 @@ module.exports = grammar({
 
     _literal_type: ($) =>
       choice(
-        seq("[", optional($._array_size), "]", $.type),
+        seq("[", optional($._array_size), "]", choice($.type, alias($._signature_element, $.type))),
         seq($.identifier, optional(seq("(", commaSep($._value), ")"))),
         $.struct_type,
         $.union_type,
+      ),
+
+    // In `[2]proc() -> int{..}` the braces are the literal's, never a procedure body.
+    _signature_element: ($) => alias($._procedure_signature, $.procedure_type),
+
+    _procedure_signature: ($) =>
+      prec.dynamic(
+        2,
+        seq(
+          "proc",
+          optional($.calling_convention),
+          $.parameters,
+          optional(seq("->", optional($.tag), $.type)),
+          repeat($.tag),
+        ),
       ),
 
     map: ($) =>

@@ -562,6 +562,418 @@
     }
   },
   {
+    "type": "asm_body",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "asm_directive",
+          "named": true
+        },
+        {
+          "type": "asm_instruction",
+          "named": true
+        },
+        {
+          "type": "asm_label",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "asm_clobber",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "asm_register",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "tag",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "asm_directive",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "asm_label",
+          "named": true
+        },
+        {
+          "type": "asm_memory",
+          "named": true
+        },
+        {
+          "type": "asm_register",
+          "named": true
+        },
+        {
+          "type": "asm_register_group",
+          "named": true
+        },
+        {
+          "type": "binary_expression",
+          "named": true
+        },
+        {
+          "type": "character",
+          "named": true
+        },
+        {
+          "type": "float",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "index_expression",
+          "named": true
+        },
+        {
+          "type": "member_expression",
+          "named": true
+        },
+        {
+          "type": "number",
+          "named": true
+        },
+        {
+          "type": "parenthesized_expression",
+          "named": true
+        },
+        {
+          "type": "tag",
+          "named": true
+        },
+        {
+          "type": "unary_expression",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "asm_instruction",
+    "named": true,
+    "fields": {
+      "mnemonic": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "asm_label",
+          "named": true
+        },
+        {
+          "type": "asm_memory",
+          "named": true
+        },
+        {
+          "type": "asm_register",
+          "named": true
+        },
+        {
+          "type": "asm_register_group",
+          "named": true
+        },
+        {
+          "type": "binary_expression",
+          "named": true
+        },
+        {
+          "type": "character",
+          "named": true
+        },
+        {
+          "type": "float",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "index_expression",
+          "named": true
+        },
+        {
+          "type": "member_expression",
+          "named": true
+        },
+        {
+          "type": "number",
+          "named": true
+        },
+        {
+          "type": "parenthesized_expression",
+          "named": true
+        },
+        {
+          "type": "tag",
+          "named": true
+        },
+        {
+          "type": "unary_expression",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "asm_label",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "identifier",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "asm_memory",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "asm_label",
+          "named": true
+        },
+        {
+          "type": "asm_register",
+          "named": true
+        },
+        {
+          "type": "binary_expression",
+          "named": true
+        },
+        {
+          "type": "character",
+          "named": true
+        },
+        {
+          "type": "float",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "index_expression",
+          "named": true
+        },
+        {
+          "type": "member_expression",
+          "named": true
+        },
+        {
+          "type": "number",
+          "named": true
+        },
+        {
+          "type": "parenthesized_expression",
+          "named": true
+        },
+        {
+          "type": "type",
+          "named": true
+        },
+        {
+          "type": "unary_expression",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "asm_procedure",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "asm_body",
+          "named": true
+        },
+        {
+          "type": "asm_specifications",
+          "named": true
+        },
+        {
+          "type": "parameters",
+          "named": true
+        },
+        {
+          "type": "type",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "asm_register",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "identifier",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "asm_register_group",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "asm_label",
+          "named": true
+        },
+        {
+          "type": "asm_register",
+          "named": true
+        },
+        {
+          "type": "binary_expression",
+          "named": true
+        },
+        {
+          "type": "character",
+          "named": true
+        },
+        {
+          "type": "float",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "index_expression",
+          "named": true
+        },
+        {
+          "type": "member_expression",
+          "named": true
+        },
+        {
+          "type": "number",
+          "named": true
+        },
+        {
+          "type": "parenthesized_expression",
+          "named": true
+        },
+        {
+          "type": "type",
+          "named": true
+        },
+        {
+          "type": "unary_expression",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "asm_specification",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "asm_register",
+          "named": true
+        },
+        {
+          "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "tag",
+          "named": true
+        },
+        {
+          "type": "type",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "asm_specifications",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "asm_clobber",
+          "named": true
+        },
+        {
+          "type": "asm_specification",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "assignment_statement",
     "named": true,
     "fields": {},
@@ -571,6 +983,10 @@
       "types": [
         {
           "type": "array_type",
+          "named": true
+        },
+        {
+          "type": "asm_procedure",
           "named": true
         },
         {
@@ -655,7 +1071,27 @@
         "required": true,
         "types": [
           {
+            "type": "asm_label",
+            "named": true
+          },
+          {
+            "type": "asm_register",
+            "named": true
+          },
+          {
+            "type": "character",
+            "named": true
+          },
+          {
             "type": "expression",
+            "named": true
+          },
+          {
+            "type": "float",
+            "named": true
+          },
+          {
+            "type": "number",
             "named": true
           }
         ]
@@ -759,7 +1195,27 @@
             "named": true
           },
           {
+            "type": "asm_label",
+            "named": true
+          },
+          {
+            "type": "asm_register",
+            "named": true
+          },
+          {
+            "type": "character",
+            "named": true
+          },
+          {
             "type": "expression",
+            "named": true
+          },
+          {
+            "type": "float",
+            "named": true
+          },
+          {
+            "type": "number",
             "named": true
           },
           {
@@ -886,6 +1342,10 @@
           "named": true
         },
         {
+          "type": "asm_procedure",
+          "named": true
+        },
+        {
           "type": "bit_field_type",
           "named": true
         },
@@ -966,6 +1426,10 @@
             "named": true
           },
           {
+            "type": "asm_procedure",
+            "named": true
+          },
+          {
             "type": "bit_field_type",
             "named": true
           },
@@ -1013,6 +1477,10 @@
           },
           {
             "type": "address",
+            "named": true
+          },
+          {
+            "type": "asm_procedure",
             "named": true
           },
           {
@@ -1123,6 +1591,10 @@
           "named": true
         },
         {
+          "type": "asm_procedure",
+          "named": true
+        },
+        {
           "type": "bit_field_type",
           "named": true
         },
@@ -1216,6 +1688,10 @@
       "required": true,
       "types": [
         {
+          "type": "conditional_type",
+          "named": true
+        },
+        {
           "type": "expression",
           "named": true
         },
@@ -1236,6 +1712,10 @@
       "types": [
         {
           "type": "array_type",
+          "named": true
+        },
+        {
+          "type": "asm_procedure",
           "named": true
         },
         {
@@ -1291,6 +1771,10 @@
       "types": [
         {
           "type": "array_type",
+          "named": true
+        },
+        {
+          "type": "asm_procedure",
           "named": true
         },
         {
@@ -1383,6 +1867,10 @@
           "named": true
         },
         {
+          "type": "asm_procedure",
+          "named": true
+        },
+        {
           "type": "bit_field_type",
           "named": true
         },
@@ -1431,6 +1919,10 @@
       "types": [
         {
           "type": "array_type",
+          "named": true
+        },
+        {
+          "type": "asm_procedure",
           "named": true
         },
         {
@@ -1937,7 +2429,27 @@
       "required": true,
       "types": [
         {
+          "type": "asm_label",
+          "named": true
+        },
+        {
+          "type": "asm_register",
+          "named": true
+        },
+        {
+          "type": "character",
+          "named": true
+        },
+        {
           "type": "expression",
+          "named": true
+        },
+        {
+          "type": "float",
+          "named": true
+        },
+        {
+          "type": "number",
           "named": true
         }
       ]
@@ -1953,6 +2465,10 @@
       "types": [
         {
           "type": "array_type",
+          "named": true
+        },
+        {
+          "type": "asm_procedure",
           "named": true
         },
         {
@@ -2020,6 +2536,10 @@
       "types": [
         {
           "type": "array_type",
+          "named": true
+        },
+        {
+          "type": "asm_procedure",
           "named": true
         },
         {
@@ -2151,6 +2671,10 @@
       "types": [
         {
           "type": "array_type",
+          "named": true
+        },
+        {
+          "type": "asm_procedure",
           "named": true
         },
         {
@@ -2303,6 +2827,10 @@
           "named": true
         },
         {
+          "type": "asm_procedure",
+          "named": true
+        },
+        {
           "type": "bit_field_type",
           "named": true
         },
@@ -2397,6 +2925,10 @@
           "named": true
         },
         {
+          "type": "asm_procedure",
+          "named": true
+        },
+        {
           "type": "bit_field_type",
           "named": true
         },
@@ -2440,9 +2972,13 @@
     "named": true,
     "fields": {},
     "children": {
-      "multiple": false,
+      "multiple": true,
       "required": true,
       "types": [
+        {
+          "type": "tag",
+          "named": true
+        },
         {
           "type": "type",
           "named": true
@@ -2460,6 +2996,10 @@
       "types": [
         {
           "type": "array_type",
+          "named": true
+        },
+        {
+          "type": "asm_procedure",
           "named": true
         },
         {
@@ -2556,10 +3096,6 @@
           "named": true
         },
         {
-          "type": "named_type",
-          "named": true
-        },
-        {
           "type": "parameters",
           "named": true
         },
@@ -2586,6 +3122,10 @@
       "multiple": true,
       "required": true,
       "types": [
+        {
+          "type": "asm_procedure",
+          "named": true
+        },
         {
           "type": "attributes",
           "named": true
@@ -2626,10 +3166,6 @@
       "types": [
         {
           "type": "calling_convention",
-          "named": true
-        },
-        {
-          "type": "named_type",
           "named": true
         },
         {
@@ -2676,6 +3212,10 @@
       "types": [
         {
           "type": "array_type",
+          "named": true
+        },
+        {
+          "type": "asm_procedure",
           "named": true
         },
         {
@@ -2842,6 +3382,10 @@
           "named": true
         },
         {
+          "type": "asm_procedure",
+          "named": true
+        },
+        {
           "type": "bit_field_type",
           "named": true
         },
@@ -2933,6 +3477,10 @@
       "types": [
         {
           "type": "array_type",
+          "named": true
+        },
+        {
+          "type": "asm_procedure",
           "named": true
         },
         {
@@ -3190,6 +3738,10 @@
           "named": true
         },
         {
+          "type": "asm_procedure",
+          "named": true
+        },
+        {
           "type": "bit_field_type",
           "named": true
         },
@@ -3238,6 +3790,10 @@
         "types": [
           {
             "type": "array_type",
+            "named": true
+          },
+          {
+            "type": "asm_procedure",
             "named": true
           },
           {
@@ -3298,6 +3854,10 @@
         "types": [
           {
             "type": "array_type",
+            "named": true
+          },
+          {
+            "type": "asm_procedure",
             "named": true
           },
           {
@@ -3467,7 +4027,27 @@
         "required": true,
         "types": [
           {
+            "type": "asm_label",
+            "named": true
+          },
+          {
+            "type": "asm_register",
+            "named": true
+          },
+          {
+            "type": "character",
+            "named": true
+          },
+          {
             "type": "expression",
+            "named": true
+          },
+          {
+            "type": "float",
+            "named": true
+          },
+          {
+            "type": "number",
             "named": true
           }
         ]
@@ -3617,6 +4197,10 @@
           "named": true
         },
         {
+          "type": "asm_procedure",
+          "named": true
+        },
+        {
           "type": "attributes",
           "named": true
         },
@@ -3673,6 +4257,10 @@
       "types": [
         {
           "type": "array_type",
+          "named": true
+        },
+        {
+          "type": "asm_procedure",
           "named": true
         },
         {
@@ -4016,6 +4604,10 @@
   },
   {
     "type": "```",
+    "named": false
+  },
+  {
+    "type": "asm",
     "named": false
   },
   {

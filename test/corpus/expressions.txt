@@ -295,3 +295,123 @@ main :: proc() {
                 (identifier))
               (call_expression
                 (identifier)))))))))
+
+====================
+Literals of parameterized types from packages
+====================
+a := fixed.Fixed(B, W){raw}
+b := fixed.Fixed(B, W){B(c)}
+---
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (member_expression
+      (identifier)
+      (struct
+        (identifier)
+        (identifier)
+        (identifier)
+        (struct_field
+          (identifier)))))
+  (variable_declaration
+    (identifier)
+    (member_expression
+      (identifier)
+      (struct
+        (identifier)
+        (identifier)
+        (identifier)
+        (struct_field
+          (call_expression
+            (identifier)
+            (identifier)))))))
+
+====================
+Arrays of procedure types with results
+====================
+a := [2]proc(int) -> int{identity, identity}
+b := [?]proc(s: ^State){
+	proc(s: ^State) {},
+}
+---
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (struct
+      (number)
+      (type
+        (procedure_type
+          (parameters
+            (parameter
+              (identifier)))
+          (type
+            (identifier))))
+      (struct_field
+        (identifier))
+      (struct_field
+        (identifier))))
+  (variable_declaration
+    (identifier)
+    (struct
+      (type
+        (procedure_type
+          (parameters
+            (parameter
+              (identifier)
+              (type
+                (pointer_type
+                  (type
+                    (identifier))))))))
+      (struct_field
+        (procedure
+          (parameters
+            (parameter
+              (identifier)
+              (type
+                (pointer_type
+                  (type
+                    (identifier))))))
+          (block))))))
+
+====================
+Membership binds tighter than comparison
+====================
+a := x == y in s
+---
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (binary_expression
+      (identifier)
+      (in_expression
+        (identifier)
+        (identifier)))))
+
+====================
+Where clauses before a body are not literals
+====================
+wrap :: proc(x: $T) where intrinsics.type_is_integer(T) {}
+
+---
+
+(source_file
+  (procedure_declaration
+    (identifier)
+    (procedure
+      (parameters
+        (parameter
+          (identifier)
+          (type
+            (constant_type
+              (type
+                (identifier))))))
+      (where_clause
+        (call_expression
+          (member_expression
+            (identifier)
+            (identifier))
+          (identifier)))
+      (block))))

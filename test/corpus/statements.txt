@@ -243,3 +243,65 @@ main :: proc() {
           (update_statement
             (identifier)
             (number)))))))
+
+====================
+Three loop names and stacked directives
+====================
+main :: proc() {
+	#no_bounds_check #unroll(4) for v, _, lane in s {}
+	for i, j, k := 0, 0, 0; i < n; {}
+}
+---
+
+(source_file
+  (procedure_declaration
+    (identifier)
+    (procedure
+      (parameters)
+      (block
+        (tag)
+        (tag)
+        (number)
+        (for_statement
+          (identifier)
+          (identifier)
+          (identifier)
+          (identifier)
+          (block))
+        (for_statement
+          (assignment_statement
+            (identifier)
+            (identifier)
+            (identifier)
+            (number)
+            (number)
+            (number))
+          (binary_expression
+            (identifier)
+            (identifier))
+          (block))))))
+
+====================
+Blank lines before else
+====================
+main :: proc() {
+	if a {
+	}
+
+
+	else {
+	}
+}
+---
+
+(source_file
+  (procedure_declaration
+    (identifier)
+    (procedure
+      (parameters)
+      (block
+        (if_statement
+          (identifier)
+          (block)
+          (else_clause
+            (block)))))))

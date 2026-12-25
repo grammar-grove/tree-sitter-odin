@@ -361,3 +361,253 @@ main :: proc() {
           (identifier)
           (number)
           (number))))))
+
+====================
+Inline assembly templates
+====================
+add :: asm(a: u64, $n: int) -> (r: u64) [a -> r = %rax, t: u64, #clobber %rcx, #volatile] {
+	cld; mov t, [%fs: 0x28]:u64
+.loop:
+	add r, [t + a*8 - n]
+	ldp a, t, #post [%sp + 16]
+	vpaddd r, {v0..=v3}
+	jne .loop
+	#byte 1, 2
+	call libc.strlen
+}
+---
+
+(source_file
+  (procedure_declaration
+    (identifier)
+    (asm_procedure
+      (parameters
+        (parameter
+          (identifier)
+          (type
+            (identifier)))
+        (parameter
+          (identifier)
+          (type
+            (identifier))))
+      (type
+        (tuple_type
+          (named_type
+            (identifier)
+            (type
+              (identifier)))))
+      (asm_specifications
+        (asm_specification
+          (identifier)
+          (identifier)
+          (asm_register
+            (identifier)))
+        (asm_specification
+          (identifier)
+          (type
+            (identifier)))
+        (asm_clobber
+          (tag)
+          (asm_register
+            (identifier)))
+        (asm_clobber
+          (tag)))
+      (asm_body
+        (asm_instruction
+          (identifier))
+        (asm_instruction
+          (identifier)
+          (identifier)
+          (asm_memory
+            (asm_register
+              (identifier))
+            (number)
+            (type
+              (identifier))))
+        (asm_label
+          (identifier))
+        (asm_instruction
+          (identifier)
+          (identifier)
+          (asm_memory
+            (identifier)
+            (binary_expression
+              (identifier)
+              (number))
+            (identifier)))
+        (asm_instruction
+          (identifier)
+          (identifier)
+          (identifier)
+          (tag)
+          (asm_memory
+            (asm_register
+              (identifier))
+            (number)))
+        (asm_instruction
+          (identifier)
+          (identifier)
+          (asm_register_group
+            (identifier)
+            (identifier)))
+        (asm_instruction
+          (identifier)
+          (asm_label
+            (identifier)))
+        (asm_directive
+          (tag)
+          (number)
+          (number))
+        (asm_instruction
+          (identifier)
+          (member_expression
+            (identifier)
+            (identifier)))))))
+
+====================
+Asm groups and immediately called templates
+====================
+pick :: asm { one, two where ODIN_DEBUG }
+
+x := asm() -> (r: u64) { mov r, 1 }()
+---
+
+(source_file
+  (overloaded_procedure_declaration
+    (identifier)
+    (identifier)
+    (identifier)
+    (where_clause
+      (identifier)))
+  (variable_declaration
+    (identifier)
+    (call_expression
+      (asm_procedure
+        (parameters)
+        (type
+          (tuple_type
+            (named_type
+              (identifier)
+              (type
+                (identifier)))))
+        (asm_body
+          (asm_instruction
+            (identifier)
+            (identifier)
+            (number)))))))
+
+====================
+Unnamed struct members
+====================
+Pair :: #soa[2]struct{int, f32}
+---
+
+(source_file
+  (const_declaration
+    (identifier)
+    (tagged_expression
+      (tag)
+      (array_type
+        (number)
+        (type
+          (struct_type
+            (struct_member
+              (type
+                (identifier)))
+            (struct_member
+              (type
+                (identifier)))))))))
+
+====================
+Chained conditional types
+====================
+Handle :: distinct (u64 when BIG else
+u32 when MID else u16)
+---
+
+(source_file
+  (const_declaration
+    (identifier)
+    (distinct_type
+      (type
+        (conditional_type
+          (type
+            (identifier))
+          (identifier)
+          (conditional_type
+            (type
+              (identifier))
+            (identifier)
+            (type
+              (identifier))))))))
+
+====================
+Structure of arrays pointers
+====================
+rows: [dynamic]#soa^[4]Entry
+
+---
+
+(source_file
+  (var_declaration
+    (identifier)
+    (type
+      (array_type
+        (type
+          (pointer_type
+            (tag)
+            (type
+              (array_type
+                (number)
+                (type
+                  (identifier))))))))))
+
+====================
+Several names share a member type
+====================
+Sizes :: struct {
+	packed, unpacked: u32,
+}
+
+---
+
+(source_file
+  (struct_declaration
+    (identifier)
+    (field
+      (identifier)
+      (identifier)
+      (type
+        (identifier)))))
+
+====================
+Procedure type results end at the comma
+====================
+Table :: struct {
+	open: proc() -> Status,
+	close: proc(handle: int) -> Status,
+}
+
+---
+
+(source_file
+  (struct_declaration
+    (identifier)
+    (field
+      (identifier)
+      (type
+        (procedure_type
+          (parameters)
+          (type
+            (identifier)))))
+    (field
+      (identifier)
+      (type
+        (procedure_type
+          (parameters
+            (parameter
+              (identifier)
+              (type
+                (identifier))))
+          (type
+            (identifier)))))))
