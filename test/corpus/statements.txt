@@ -1,0 +1,245 @@
+====================
+If with do bodies, semicolons and else
+====================
+main :: proc() {
+	if ready do start(); else do wait()
+	if x := next(); x > 0 {
+		use(x)
+	}
+	else {
+		stop()
+	}
+}
+
+---
+
+(source_file
+  (procedure_declaration
+    (identifier)
+    (procedure
+      (parameters)
+      (block
+        (if_statement
+          (identifier)
+          (call_expression
+            (identifier))
+          (else_clause
+            (call_expression
+              (identifier))))
+        (if_statement
+          (assignment_statement
+            (identifier)
+            (call_expression
+              (identifier)))
+          (binary_expression
+            (identifier)
+            (number))
+          (block
+            (call_expression
+              (identifier)
+              (identifier)))
+          (else_clause
+            (block
+              (call_expression
+                (identifier)))))))))
+
+====================
+When with do bodies
+====================
+main :: proc() {
+	when ODIN_DEBUG do trace()
+	else when VERBOSE do log()
+	else do quiet()
+}
+
+---
+
+(source_file
+  (procedure_declaration
+    (identifier)
+    (procedure
+      (parameters)
+      (block
+        (when_statement
+          (identifier)
+          (call_expression
+            (identifier))
+          (else_when_clause
+            (identifier)
+            (call_expression
+              (identifier)))
+          (else_clause
+            (call_expression
+              (identifier))))))))
+
+====================
+For loops
+====================
+main :: proc() {
+	for i in 0..<count {}
+	for &item, index in items {}
+	for n := 0; n < 10; n += 1 {}
+	for key, value in table {}
+	for i := 0; i < 3; {}
+	for running do step()
+}
+
+---
+
+(source_file
+  (procedure_declaration
+    (identifier)
+    (procedure
+      (parameters)
+      (block
+        (for_statement
+          (identifier)
+          (range_expression
+            (number)
+            (identifier))
+          (block))
+        (for_statement
+          (unary_expression
+            (identifier))
+          (identifier)
+          (identifier)
+          (block))
+        (for_statement
+          (assignment_statement
+            (identifier)
+            (number))
+          (binary_expression
+            (identifier)
+            (number))
+          (update_statement
+            (identifier)
+            (number))
+          (block))
+        (for_statement
+          (identifier)
+          (identifier)
+          (identifier)
+          (block))
+        (for_statement
+          (assignment_statement
+            (identifier)
+            (number))
+          (binary_expression
+            (identifier)
+            (number))
+          (block))
+        (for_statement
+          (identifier)
+          (call_expression
+            (identifier)))))))
+
+====================
+Loop directives and labels
+====================
+main :: proc() {
+	#unroll(4) for v in values {}
+	outer: for {
+		break outer
+	}
+}
+
+---
+
+(source_file
+  (procedure_declaration
+    (identifier)
+    (procedure
+      (parameters)
+      (block
+        (tag)
+        (number)
+        (for_statement
+          (identifier)
+          (identifier)
+          (block))
+        (label_statement
+          (identifier)
+          (for_statement
+            (block
+              (break_statement
+                (identifier)))))))))
+
+====================
+Switches
+====================
+main :: proc() {
+	#partial switch v in shape {
+	case Circle, ^Square:
+		draw(v)
+	case proc($T: typeid):
+	case:
+	}
+}
+
+---
+
+(source_file
+  (procedure_declaration
+    (identifier)
+    (procedure
+      (parameters)
+      (block
+        (tag)
+        (switch_statement
+          (identifier)
+          (identifier)
+          (switch_case
+            (identifier)
+            (pointer_type
+              (type
+                (identifier)))
+            (call_expression
+              (identifier)
+              (identifier)))
+          (switch_case
+            (procedure
+              (parameters
+                (parameter
+                  (identifier)
+                  (type
+                    (identifier))))))
+          (switch_case))))))
+
+====================
+Blocks after statements
+====================
+main :: proc() {
+	total = base
+	{
+		context.allocator = arena
+	}
+	flush()
+
+	{
+		total %%= 7
+	}
+}
+
+---
+
+(source_file
+  (procedure_declaration
+    (identifier)
+    (procedure
+      (parameters)
+      (block
+        (assignment_statement
+          (identifier)
+          (identifier))
+        (block
+          (assignment_statement
+            (member_expression
+              (identifier)
+              (identifier))
+            (identifier)))
+        (call_expression
+          (identifier))
+        (block
+          (update_statement
+            (identifier)
+            (number)))))))

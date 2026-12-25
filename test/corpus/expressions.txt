@@ -1,0 +1,297 @@
+====================
+Membership binds tighter than logical and
+====================
+ok := key in seen && key not_in banned
+
+---
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (binary_expression
+      (in_expression
+        (identifier)
+        (identifier))
+      (in_expression
+        (identifier)
+        (identifier)))))
+
+====================
+Ternaries over types
+====================
+Scalar :: f64 when DOUBLE else f32
+
+---
+
+(source_file
+  (const_declaration
+    (identifier)
+    (ternary_expression
+      (identifier)
+      (identifier)
+      (identifier))))
+
+====================
+Compound literals
+====================
+a := geo.Point{1, 2}
+b := []Point{{x = 1}, {x = 2},}
+c := [dynamic; 8]int{}
+d := #soa[]Point{{1, 2}}
+e := matrix[2, 2]f32{0 = 1, 3 = 1}
+f := map[string]int{"a" = 1}
+g := struct{a: int}{}
+h := #partial [Suit]int{.Clubs = 1}
+
+---
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (member_expression
+      (identifier)
+      (struct
+        (identifier)
+        (struct_field
+          (number))
+        (struct_field
+          (number)))))
+  (variable_declaration
+    (identifier)
+    (struct
+      (type
+        (identifier))
+      (struct_field
+        (struct
+          (struct_field
+            (identifier)
+            (number))))
+      (struct_field
+        (struct
+          (struct_field
+            (identifier)
+            (number))))))
+  (variable_declaration
+    (identifier)
+    (struct
+      (number)
+      (type
+        (identifier))))
+  (variable_declaration
+    (identifier)
+    (tagged_expression
+      (tag)
+      (struct
+        (type
+          (identifier))
+        (struct_field
+          (struct
+            (struct_field
+              (number))
+            (struct_field
+              (number)))))))
+  (variable_declaration
+    (identifier)
+    (matrix
+      (number)
+      (number)
+      (type
+        (identifier))
+      (number)
+      (number)
+      (number)
+      (number)))
+  (variable_declaration
+    (identifier)
+    (map
+      (type
+        (identifier))
+      (type
+        (identifier))
+      (string
+        (string_content))
+      (number)))
+  (variable_declaration
+    (identifier)
+    (struct
+      (struct_type
+        (struct_member
+          (identifier)
+          (type
+            (identifier))))))
+  (variable_declaration
+    (identifier)
+    (tagged_expression
+      (tag)
+      (struct
+        (identifier)
+        (type
+          (identifier))
+        (struct_field
+          (member_expression
+            (identifier))
+          (number))))))
+
+====================
+Anonymous procedures as arguments
+====================
+main :: proc() {
+	watch(on_change = proc() { return })
+	defer proc(n: ^int) {
+		n^ = 0
+	}(&total)
+}
+
+---
+
+(source_file
+  (procedure_declaration
+    (identifier)
+    (procedure
+      (parameters)
+      (block
+        (call_expression
+          (identifier)
+          (identifier)
+          (procedure
+            (parameters)
+            (block
+              (return_statement))))
+        (defer_statement
+          (call_expression
+            (procedure
+              (parameters
+                (parameter
+                  (identifier)
+                  (type
+                    (pointer_type
+                      (type
+                        (identifier))))))
+              (block
+                (assignment_statement
+                  (address
+                    (identifier))
+                  (number))))
+            (unary_expression
+              (identifier))))))))
+
+====================
+Numbers, floats and ranges
+====================
+x := 100. * 1.5e-3 + .5 - 1
+y := values[1..<4]
+z := 0x1F + 0b1010 + 2i
+
+---
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (binary_expression
+      (binary_expression
+        (binary_expression
+          (float)
+          (float))
+        (float))
+      (number)))
+  (variable_declaration
+    (identifier)
+    (index_expression
+      (identifier)
+      (range_expression
+        (number)
+        (number))))
+  (variable_declaration
+    (identifier)
+    (binary_expression
+      (binary_expression
+        (number)
+        (number))
+      (number))))
+
+====================
+Strings and comments
+====================
+/* outer /* nested */ still a comment */
+a := "tab\t"
+b := `raw \ text`
+c := """
+  say "hi" twice ""
+  """
+d := 'x'
+
+---
+
+(source_file
+  (block_comment)
+  (variable_declaration
+    (identifier)
+    (string
+      (string_content)
+      (escape_sequence)))
+  (variable_declaration
+    (identifier)
+    (string
+      (string_content)))
+  (variable_declaration
+    (identifier)
+    (string
+      (string_content)))
+  (variable_declaration
+    (identifier)
+    (character)))
+
+====================
+Operators and postfix forms
+====================
+main :: proc() {
+	v := open(path) or_return
+	w := cache[key] or_else fallback(**pair)
+	p := (^u8)(raw_data(buf))
+	n := cast(int)p^ -> length()
+}
+
+---
+
+(source_file
+  (procedure_declaration
+    (identifier)
+    (procedure
+      (parameters)
+      (block
+        (assignment_statement
+          (identifier)
+          (or_return_expression
+            (call_expression
+              (identifier)
+              (identifier))))
+        (assignment_statement
+          (identifier)
+          (binary_expression
+            (index_expression
+              (identifier)
+              (identifier))
+            (call_expression
+              (identifier)
+              (unary_expression
+                (identifier)))))
+        (assignment_statement
+          (identifier)
+          (cast_expression
+            (pointer_type
+              (type
+                (identifier)))
+            (parenthesized_expression
+              (call_expression
+                (identifier)
+                (identifier)))))
+        (assignment_statement
+          (identifier)
+          (cast_expression
+            (type
+              (identifier))
+            (selector_call_expression
+              (address
+                (identifier))
+              (call_expression
+                (identifier)))))))))

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://tree-sitter.github.io/tree-sitter/assets/schemas/config.schema.json",
+  "grammars": [
+    {
+      "name": "odin",
+      "camelcase": "Odin",
+      "scope": "source.odin",
+      "path": ".",
+      "file-types": ["odin"],
+      "highlights": "queries/highlights.scm",
+      "injections": "queries/injections.scm",
+      "locals": "queries/locals.scm",
+      "injection-regex": "^odin$"
+    }
+  ],
+  "metadata": {
+    "version": "1.4.0",
+    "license": "MIT",
+    "description": "Odin grammar for tree-sitter",
+    "authors": [
+      {
+        "name": "Amaan Qureshi",
+        "email": "amaanq12@gmail.com"
+      }
+    ],
+    "links": {
+      "repository": "https://github.com/grammar-grove/tree-sitter-odin"
+    }
+  }
+}

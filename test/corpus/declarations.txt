@@ -1,0 +1,363 @@
+====================
+Package, imports and build tags
+====================
+#+build linux
+package shapes
+
+import "core:fmt"
+import geo "vendor:geometry"
+
+---
+
+(source_file
+  (build_tag)
+  (package_declaration
+    (identifier))
+  (import_declaration
+    (string
+      (string_content)))
+  (import_declaration
+    (identifier)
+    (string
+      (string_content))))
+
+====================
+Conditional entries in a foreign import
+====================
+foreign import plot {
+	"plot.lib" when ODIN_OS == .Windows else "libplot.a",
+	"system:m",
+}
+
+---
+
+(source_file
+  (import_declaration
+    (identifier)
+    (ternary_expression
+      (string
+        (string_content))
+      (binary_expression
+        (identifier)
+        (member_expression
+          (identifier)))
+      (string
+        (string_content)))
+    (string
+      (string_content))))
+
+====================
+Trailing commas in attribute lists
+====================
+@(private, deprecated = "use area",)
+perimeter :: proc() {}
+
+---
+
+(source_file
+  (procedure_declaration
+    (attributes
+      (attribute
+        (identifier)
+        (identifier)
+        (string
+          (string_content))))
+    (identifier)
+    (procedure
+      (parameters)
+      (block))))
+
+====================
+Procedures with results
+====================
+split :: proc(total: int, parts := 2, rest: ..any) -> (int, bool) {}
+
+divide :: proc "contextless" (a, b: f64) -> (quotient: f64, ok: bool) #optional_ok {}
+
+count :: proc() -> int ---
+
+---
+
+(source_file
+  (procedure_declaration
+    (identifier)
+    (procedure
+      (parameters
+        (parameter
+          (identifier)
+          (type
+            (identifier)))
+        (default_parameter
+          (identifier)
+          (number))
+        (parameter
+          (identifier)
+          (type
+            (variadic_type
+              (type
+                (identifier))))))
+      (type
+        (tuple_type
+          (type
+            (identifier))
+          (type
+            (identifier))))
+      (block)))
+  (procedure_declaration
+    (identifier)
+    (procedure
+      (calling_convention)
+      (parameters
+        (parameter
+          (identifier)
+          (identifier)
+          (type
+            (identifier))))
+      (type
+        (tuple_type
+          (named_type
+            (identifier)
+            (type
+              (identifier)))
+          (named_type
+            (identifier)
+            (type
+              (identifier)))))
+      (tag)
+      (block)))
+  (procedure_declaration
+    (identifier)
+    (procedure
+      (parameters)
+      (type
+        (identifier))
+      (uninitialized))))
+
+====================
+Procedure bodies on their own line
+====================
+clamp :: proc(x: int) -> int
+{
+	return x
+}
+
+largest :: proc(a, b: $T) -> T
+	where size_of(T) <= size_of(uint)
+{
+	return max(a, b)
+}
+
+---
+
+(source_file
+  (procedure_declaration
+    (identifier)
+    (procedure
+      (parameters
+        (parameter
+          (identifier)
+          (type
+            (identifier))))
+      (type
+        (identifier))
+      (block
+        (return_statement
+          (identifier)))))
+  (procedure_declaration
+    (identifier)
+    (procedure
+      (parameters
+        (parameter
+          (identifier)
+          (identifier)
+          (type
+            (constant_type
+              (type
+                (identifier))))))
+      (type
+        (identifier))
+      (where_clause
+        (binary_expression
+          (call_expression
+            (identifier)
+            (identifier))
+          (call_expression
+            (identifier)
+            (identifier))))
+      (block
+        (return_statement
+          (call_expression
+            (identifier)
+            (identifier)
+            (identifier)))))))
+
+====================
+Procedure type followed by a declaration
+====================
+Visitor :: #type proc(node: ^Node)
+depth: int
+
+---
+
+(source_file
+  (procedure_declaration
+    (identifier)
+    (tag)
+    (procedure
+      (parameters
+        (parameter
+          (identifier)
+          (type
+            (pointer_type
+              (type
+                (identifier))))))))
+  (var_declaration
+    (identifier)
+    (type
+      (identifier))))
+
+====================
+Procedure groups with constraints
+====================
+length :: proc {
+	length_of_list,
+	length_of_ring where ODIN_DEBUG,
+}
+
+---
+
+(source_file
+  (overloaded_procedure_declaration
+    (identifier)
+    (identifier)
+    (identifier)
+    (where_clause
+      (identifier))))
+
+====================
+Structs, unions, enums and bit fields
+====================
+Grid :: struct($W: int, $H := 4) #align (16) {
+	cells: [W]u8 `fmt:"-"`,
+	next:  Maybe(Box(int)),
+}
+
+Shape :: union #no_nil { Circle, ^Square }
+
+Suit :: enum u8 {
+	Clubs,
+	Hearts = 3,
+}
+
+Flags :: bit_field u16 {
+	mode:  u8  | 3,
+	dirty: bool | 1,
+}
+
+---
+
+(source_file
+  (struct_declaration
+    (identifier)
+    (polymorphic_parameters
+      (identifier)
+      (type
+        (identifier))
+      (identifier)
+      (number))
+    (tag)
+    (parenthesized_expression
+      (number))
+    (field
+      (identifier)
+      (type
+        (array_type
+          (identifier)
+          (type
+            (identifier))))
+      (string
+        (string_content)))
+    (field
+      (identifier)
+      (type
+        (polymorphic_type
+          (identifier)
+          (call_expression
+            (identifier)
+            (identifier))))))
+  (union_declaration
+    (identifier)
+    (tag)
+    (type
+      (identifier))
+    (type
+      (pointer_type
+        (type
+          (identifier)))))
+  (enum_declaration
+    (identifier)
+    (type
+      (identifier))
+    (identifier)
+    (identifier)
+    (number))
+  (bit_field_declaration
+    (identifier)
+    (type
+      (identifier))
+    (identifier)
+    (type
+      (identifier))
+    (number)
+    (identifier)
+    (type
+      (identifier))
+    (number)))
+
+====================
+Typed constants and omitted types
+====================
+origin: Point : {0, 0}
+handler : Callback : proc(code: int) {}
+
+main :: proc() {
+	x: = 3
+	a, b: = 1, 2
+}
+
+---
+
+(source_file
+  (const_type_declaration
+    (identifier)
+    (type
+      (identifier))
+    (struct
+      (struct_field
+        (number))
+      (struct_field
+        (number))))
+  (const_type_declaration
+    (identifier)
+    (type
+      (identifier))
+    (procedure
+      (parameters
+        (parameter
+          (identifier)
+          (type
+            (identifier))))
+      (block)))
+  (procedure_declaration
+    (identifier)
+    (procedure
+      (parameters)
+      (block
+        (var_declaration
+          (identifier)
+          (number))
+        (var_declaration
+          (identifier)
+          (identifier)
+          (number)
+          (number))))))
