@@ -305,3 +305,31 @@ main :: proc() {
           (block)
           (else_clause
             (block)))))))
+
+================================================================================
+A bare expression starts a statement header
+================================================================================
+
+f :: proc() {
+	switch a(); b {
+	}
+	if c; d {
+	}
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (procedure_declaration
+    (identifier)
+    (procedure
+      (parameters)
+      (block
+        (switch_statement
+          (call_expression
+            (identifier))
+          (identifier))
+        (if_statement
+          (identifier)
+          (identifier)
+          (block))))))

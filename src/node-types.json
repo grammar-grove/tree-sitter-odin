@@ -2065,6 +2065,10 @@
             "named": true
           },
           {
+            "type": "expression",
+            "named": true
+          },
+          {
             "type": "update_statement",
             "named": true
           },
@@ -2339,6 +2343,10 @@
           },
           {
             "type": "const_declaration",
+            "named": true
+          },
+          {
+            "type": "expression",
             "named": true
           },
           {
@@ -3678,6 +3686,10 @@
           },
           {
             "type": "const_declaration",
+            "named": true
+          },
+          {
+            "type": "expression",
             "named": true
           },
           {

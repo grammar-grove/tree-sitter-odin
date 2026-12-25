@@ -62,6 +62,7 @@ module.exports = grammar({
   word: ($) => $.identifier,
 
   conflicts: ($) => [
+    [$.switch_statement, $.struct],
     [$._for_in_expression, $.in_expression],
     [$._type_switch, $.in_expression],
     [$._value, $.polymorphic_type],
@@ -506,7 +507,7 @@ module.exports = grammar({
       prec.right(
         seq(
           "if",
-          optional(seq(optional(field("initializer", $._simple_statement)), ";")),
+          optional($._header_initializer),
           field("condition", $.expression),
           $._body,
           repeat($.else_if_clause),
@@ -515,15 +516,7 @@ module.exports = grammar({
       ),
 
     else_if_clause: ($) =>
-      prec.right(
-        seq(
-          $._else,
-          "if",
-          optional(seq(optional(field("initializer", $._simple_statement)), ";")),
-          field("condition", $.expression),
-          $._body,
-        ),
-      ),
+      prec.right(seq($._else, "if", optional($._header_initializer), field("condition", $.expression), $._body)),
 
     else_clause: ($) => prec.right(seq($._else, $._body)),
 
@@ -543,6 +536,10 @@ module.exports = grammar({
 
     _simple_statement: ($) =>
       choice($.assignment_statement, $.update_statement, $.var_declaration, $.const_declaration),
+
+    // `a(); b` in the header of an `if` or `switch`.
+    _header_initializer: ($) =>
+      seq(optional(field("initializer", choice($._simple_statement, prec.dynamic(-1, $.expression)))), ";"),
 
     for_statement: ($) =>
       prec.right(
@@ -582,7 +579,7 @@ module.exports = grammar({
         "switch",
         optional(
           seq(
-            optional(seq(optional(field("initializer", $._simple_statement)), ";")),
+            optional($._header_initializer),
             optional(
               choice(
                 prec.dynamic(1, seq(optional("in"), field("condition", $.expression))),

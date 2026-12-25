@@ -19,9 +19,6 @@ pins it by commit. Versions are GitHub tags and releases; it is not published to
 
 ## Known limitations
 
-- A statement header cannot start with a bare expression: `switch a; b {` is not parsed.
-- A `for .. in` header binds at most three names, and a `struct` cannot mix named and unnamed members.
-- A procedure that has a `where` clause and no body, followed by another line, is not parsed; Odin requires the body.
 - The instructions of an `asm` body are read by shape only: mnemonics and register names are not checked.
 
 ## Develop
